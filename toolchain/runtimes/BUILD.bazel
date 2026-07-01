@@ -42,6 +42,11 @@ cc_args_list(
             "//toolchain/args:static_link_executable",
         ],
         "//conditions:default": [],
+    }) + select({
+        "//runtimes:linkmode_static": [
+            "//toolchain/args:static_link_executable",
+        ],
+        "//conditions:default": [],
     }) + [
         "//toolchain/args/linux:sanitizer_headers_include_search_paths",
     ],

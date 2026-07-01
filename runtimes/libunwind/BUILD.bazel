@@ -1,3 +1,4 @@
+load("@bazel_lib//lib:copy_file.bzl", "copy_file")
 load("@bazel_lib//lib:copy_to_directory.bzl", "copy_to_directory")
 load("//runtimes:defs.bzl", "stub_library")
 
@@ -23,6 +24,13 @@ stub_library(
     visibility = ["//visibility:public"],
 )
 
+copy_file(
+    name = "libunwind_static_linker_name",
+    src = ":libunwind.static",
+    out = "static/libunwind.a",
+    allow_symlink = True,
+)
+
 config_setting(
     name = "stub_libgcc_s",
     flag_values = {
@@ -38,5 +46,13 @@ copy_to_directory(
         ":stub_libgcc_s": [":gcc_s"],
         "//conditions:default": [],
     }),
+    visibility = ["//visibility:public"],
+)
+
+copy_to_directory(
+    name = "libunwind_static_library_search_directory",
+    srcs = [
+        ":libunwind_static_linker_name",
+    ],
     visibility = ["//visibility:public"],
 )

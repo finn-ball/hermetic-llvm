@@ -13,7 +13,12 @@ def glibc_includes(cpu):
         # x86_64 inherits from x86 in glibc's sysdeps Implies hierarchy.
         arch_parent = [
             "sysdeps/unix/sysv/linux/x86",
+            "sysdeps/x86/include",
+            "sysdeps/x86/fpu",
+            "sysdeps/x86/nptl",
             "sysdeps/x86",
+            "sysdeps/ieee754/ldbl-96",
+            "sysdeps/ieee754",
         ]
     elif cpu == "riscv64":
         os_abi_variant = [
@@ -46,6 +51,7 @@ def glibc_includes(cpu):
         "sysdeps/nptl",
         "sysdeps/pthread",
         "sysdeps/unix/sysv",
+        "sysdeps/gnu",
         "sysdeps/unix/{}".format(cpu),
         "sysdeps/unix",
         "sysdeps/{}".format(cpu),

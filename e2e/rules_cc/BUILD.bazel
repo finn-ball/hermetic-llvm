@@ -409,15 +409,15 @@ cc_test(
     deps = [":windows_generated_def_import"],
 )
 
-# dynamic linker + static runtime libs (even tho -static)
-# but because musl adds -static-pie, no dynamic linker at all.
+# This C++ e2e target remains musl-only. The first static-glibc tuple is
+# validated by tools/internal/static_glibc; broader C++ coverage needs more
+# libc++ locale and wide-character glibc surface in the curated static archive.
 cc_binary(
     name = "main_fully_static",
     srcs = ["main.cc"],
     features = ["fully_static_link"],
     linkstatic = True,
     target_compatible_with = select({
-        # only musl supports fully static linking.
         "@llvm//constraints/libc:musl": [],
         "//conditions:default": ["@platforms//:incompatible"],
     }),

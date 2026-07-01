@@ -2,6 +2,11 @@ load("@llvm//runtimes/glibc/extension:make_select_glibc_repository_target.bzl", 
 
 package(default_visibility = ["//visibility:public"])
 
+_GLIBC_STATIC_ARCHIVE_COMPATIBLE = [
+    "@platforms//cpu:x86_64",
+    "@llvm//constraints/libc:gnu.2.36",
+]
+
 alias(
     name = "gnu_libc_headers",
     actual = make_select_glibc_repository_target("@glibc_headers", "gnu_libc_headers"),
@@ -21,6 +26,24 @@ alias(
 )
 
 alias(
+    name = "glibc_c.static",
+    actual = make_select_glibc_repository_target("@glibc", "c_static"),
+    target_compatible_with = _GLIBC_STATIC_ARCHIVE_COMPATIBLE,
+)
+
+alias(
+    name = "glibc_resolv.static",
+    actual = make_select_glibc_repository_target("@glibc", "resolv_static"),
+    target_compatible_with = _GLIBC_STATIC_ARCHIVE_COMPATIBLE,
+)
+
+alias(
+    name = "glibc_m.static",
+    actual = make_select_glibc_repository_target("@glibc", "m_static"),
+    target_compatible_with = _GLIBC_STATIC_ARCHIVE_COMPATIBLE,
+)
+
+alias(
     name = "glibc_Scrt1.object",
     actual = make_select_glibc_repository_target("@glibc", "glibc_Scrt1.object"),
     target_compatible_with = ["@platforms//os:linux"],
@@ -29,5 +52,23 @@ alias(
 alias(
     name = "glibc_crt1.object",
     actual = make_select_glibc_repository_target("@glibc", "glibc_crt1.object"),
+    target_compatible_with = ["@platforms//os:linux"],
+)
+
+alias(
+    name = "glibc_rcrt1.object",
+    actual = make_select_glibc_repository_target("@glibc", "glibc_rcrt1.object"),
+    target_compatible_with = ["@platforms//os:linux"],
+)
+
+alias(
+    name = "glibc_crti.object",
+    actual = make_select_glibc_repository_target("@glibc", "glibc_crti.object"),
+    target_compatible_with = ["@platforms//os:linux"],
+)
+
+alias(
+    name = "glibc_crtn.object",
+    actual = make_select_glibc_repository_target("@glibc", "glibc_crtn.object"),
     target_compatible_with = ["@platforms//os:linux"],
 )

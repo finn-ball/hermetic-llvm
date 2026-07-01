@@ -12,3 +12,17 @@ def make_glibc_linker_script(name, lib_name, lib_version, additional_linker_inpu
         )] + additional_linker_inputs + [")"],
     )
     return name
+
+def make_glibc_static_libm_linker_script(name, lib_version, target_compatible_with = None):
+    write_file(
+        name = name,
+        out = "libm.a",
+        content = [
+            "GROUP(",
+            "libm-{version}.a".format(version = lib_version),
+            "libmvec.a",
+            ")",
+        ],
+        target_compatible_with = target_compatible_with,
+    )
+    return name

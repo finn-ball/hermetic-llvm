@@ -1,3 +1,4 @@
+load("@bazel_skylib//lib:selects.bzl", "selects")
 load("@rules_cc//cc/toolchains:args.bzl", "cc_args")
 
 package(default_visibility = ["//visibility:public"])
@@ -83,7 +84,7 @@ cc_args(
 )
 
 cc_args(
-    name = "default_libs_gnu",
+    name = "default_libs_gnu_dynamic",
     actions = [
         "@rules_cc//cc/toolchains/actions:link_actions",
     ],
@@ -107,6 +108,118 @@ cc_args(
     format = {
         "libc_library_search_path": "//runtimes/glibc:glibc_library_search_directory",
     },
+)
+
+cc_args(
+    name = "default_libs_gnu_static",
+    actions = [
+        "@rules_cc//cc/toolchains/actions:link_actions",
+    ],
+    args = [
+        # We need to support copts like -lc -ldl etc...
+        "-L{libc_library_search_path}",
+        "-L{static_unwind_library_search_path}/static",
+
+        # In prevention of when all of those can be shared libraries.
+        "-Wl,--push-state",
+        "-Wl,--as-needed",
+
+        # default_libs are emitted before libraries_to_link.  Keep concrete
+        # roots here so later static libc/compiler-rt unwind references are
+        # resolved without force-loading repeated -lunwind occurrences.
+        "-Wl,-u,_Unwind_Resume",
+        "-Wl,-u,_Unwind_GetLanguageSpecificData",
+        "-Wl,-u,_Unwind_GetIP",
+        "-Wl,-u,_Unwind_GetRegionStart",
+        "-Wl,-u,_Unwind_SetGR",
+        "-Wl,-u,_Unwind_SetIP",
+        "-lunwind",
+        # Since libunwind is linked statically, we need to link pthread as well.
+        "-lpthread",
+        # Since libunwind is linked statically, we need to link dl as well.
+        "-ldl",
+        "-Wl,--pop-state",
+    ],
+    data = [
+        "//runtimes/glibc:glibc_static_library_search_directory_2_36",
+        "//runtimes/libunwind:libunwind_static_library_search_directory",
+    ],
+    format = {
+        "libc_library_search_path": "//runtimes/glibc:glibc_static_library_search_directory_2_36",
+        "static_unwind_library_search_path": "//runtimes/libunwind:libunwind_static_library_search_directory",
+    },
+    target_compatible_with = [
+        "@platforms//cpu:x86_64",
+        "//constraints/libc:gnu.2.36",
+    ],
+)
+
+config_setting(
+    name = "fully_static_link_enabled",
+    values = {
+        "features": "fully_static_link",
+    },
+)
+
+selects.config_setting_group(
+    name = "static_link_requested",
+    match_any = [
+        ":fully_static_link_enabled",
+        "//runtimes:linkmode_static",
+    ],
+)
+
+selects.config_setting_group(
+    name = "gnu_static_link_requested",
+    match_all = [
+        ":static_link_requested",
+        "//platforms/config:gnu",
+    ],
+)
+
+selects.config_setting_group(
+    name = "static_glibc_x86_64_2_36_requested",
+    match_all = [
+        ":gnu_static_link_requested",
+        "@platforms//cpu:x86_64",
+        "//constraints/libc:gnu.2.36",
+    ],
+)
+
+alias(
+    name = "default_libs_gnu",
+    actual = select({
+        ":static_glibc_x86_64_2_36_requested": ":default_libs_gnu_static",
+        "//conditions:default": ":default_libs_gnu_dynamic",
+    }),
+)
+
+cc_args(
+    name = "libunwind_static_library_search_paths",
+    actions = [
+        "@rules_cc//cc/toolchains/actions:link_actions",
+    ],
+    args = [
+        "-L{static_unwind_library_search_path}/static",
+    ],
+    data = [
+        "//runtimes/libunwind:libunwind_static_library_search_directory",
+    ],
+    format = {
+        "static_unwind_library_search_path": "//runtimes/libunwind:libunwind_static_library_search_directory",
+    },
+    target_compatible_with = [
+        "@platforms//cpu:x86_64",
+        "//constraints/libc:gnu.2.36",
+    ],
+)
+
+alias(
+    name = "libunwind_library_search_paths",
+    actual = select({
+        ":static_glibc_x86_64_2_36_requested": ":libunwind_static_library_search_paths",
+        "//conditions:default": "//toolchain/args:libunwind_library_search_paths",
+    }),
 )
 
 ###

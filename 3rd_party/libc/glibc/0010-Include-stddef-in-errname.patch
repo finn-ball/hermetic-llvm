@@ -1,0 +1,21 @@
+Subject: [PATCH] Include stddef in errname
+
+The static archive checkpoint compiles stdio-common/errname.c directly, and
+the file uses offsetof when building the internal errno-name table.  Include
+stddef.h at the use site instead of relying on an incidental include path.
+---
+ stdio-common/errname.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/stdio-common/errname.c b/stdio-common/errname.c
+index 2c3b6dd5ef..4b683f1ca6 100644
+--- a/stdio-common/errname.c
++++ b/stdio-common/errname.c
+@@ -17,6 +17,7 @@
+    <https://www.gnu.org/licenses/>.  */
+
+ #include <stdio.h>
++#include <stddef.h>
+ #include <errno.h>
+ #include <libintl.h>
+ #include <array_length.h>

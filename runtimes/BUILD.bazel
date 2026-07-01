@@ -52,6 +52,15 @@ selects.config_setting_group(
     ],
 )
 
+selects.config_setting_group(
+    name = "static_glibc_x86_64_2_36",
+    match_all = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+        "//constraints/libc:gnu.2.36",
+    ],
+)
+
 filegroup(
     name = "none",
     srcs = [],
@@ -61,6 +70,12 @@ filegroup(
 filegroup(
     name = "static_runtime_lib",
     srcs = ["//runtimes/cxxstdlib:static_runtime_lib"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "static_unwind_runtime_lib",
+    srcs = ["//runtimes/libunwind:libunwind.static"],
     visibility = ["//visibility:public"],
 )
 
@@ -109,14 +124,25 @@ copy_to_directory(
             # static-pie
             "//runtimes/musl:musl_rcrt1.object",
             "//runtimes/musl:musl_Scrt1.object",
+            ":crti_object",
+            ":crtn_object",
         ],
         "//platforms/config:gnu": [
             "//runtimes/glibc:glibc_Scrt1.object",
             "//runtimes/glibc:glibc_crt1.object",
         ],
+    }) + select({
+        ":static_glibc_x86_64_2_36": [
+            "//runtimes/glibc:glibc_crti.object",
+            "//runtimes/glibc:glibc_crtn.object",
+            "//runtimes/glibc:glibc_rcrt1.object",
+        ],
+        "//platforms/config:musl": [],
+        "//conditions:default": [
+            ":crti_object",
+            ":crtn_object",
+        ],
     }) + [
-        ":crti_object",
-        ":crtn_object",
         "@llvm-project//compiler-rt:crtbeginS_object",
         "@llvm-project//compiler-rt:crtbeginT_object",
         "@llvm-project//compiler-rt:crtbegin_object",

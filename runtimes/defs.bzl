@@ -1,6 +1,6 @@
 load("@bazel_lib//lib:run_binary.bzl", "run_binary")
 
-def stub_library(name, out = None, visibility = None):
+def stub_library(name, out = None, visibility = None, target_compatible_with = None):
     out = out or "lib%s.a" % name
     run_binary(
         name = name,
@@ -14,5 +14,6 @@ def stub_library(name, out = None, visibility = None):
             "@platforms//os:macos": ["--format=darwin"],
             "//conditions:default": ["--format=gnu"],
         }),
+        target_compatible_with = target_compatible_with,
         visibility = visibility,
     )

@@ -52,6 +52,19 @@ def declare_platforms_libc_aware():
                 visibility = ["//visibility:public"],
             )
 
+            for pie in ["on", "off"]:
+                native.platform(
+                    name = "{}_{}_{}_pie_{}".format(target_os, target_cpu, libc, pie),
+                    constraint_values = [
+                        "@platforms//cpu:{}".format(target_cpu),
+                        "@platforms//os:{}".format(target_os),
+                        "//constraints/libc:{}".format(libc),
+                        "//constraints/cxxstdlib:{}".format(DEFAULT_CXXSTDLIB),
+                        "//constraints/pie:{}".format(pie),
+                    ],
+                    visibility = ["//visibility:public"],
+                )
+
             for alias in ARCH_ALIASES.get(target_cpu, []):
                 native.platform(
                     name = "{}_{}_{}".format(target_os, alias, libc),
@@ -63,3 +76,16 @@ def declare_platforms_libc_aware():
                     ],
                     visibility = ["//visibility:public"],
                 )
+
+                for pie in ["on", "off"]:
+                    native.platform(
+                        name = "{}_{}_{}_pie_{}".format(target_os, alias, libc, pie),
+                        constraint_values = [
+                            "@platforms//cpu:{}".format(target_cpu),
+                            "@platforms//os:{}".format(target_os),
+                            "//constraints/libc:{}".format(libc),
+                            "//constraints/cxxstdlib:{}".format(DEFAULT_CXXSTDLIB),
+                            "//constraints/pie:{}".format(pie),
+                        ],
+                        visibility = ["//visibility:public"],
+                    )

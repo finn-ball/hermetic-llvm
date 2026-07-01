@@ -1,4 +1,5 @@
 load("@bazel_lib//:bzl_library.bzl", "bzl_library")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
 
 exports_files(["glibc.BUILD.bazel"])
 
@@ -6,4 +7,11 @@ bzl_library(
     name = "helpers",
     srcs = ["helpers.bzl"],
     visibility = ["//visibility:public"],
+)
+
+sh_test(
+    name = "static_archive_inventory_test",
+    srcs = ["static_archive_inventory_test.sh"],
+    args = ["$(rootpath glibc.BUILD.bazel)"],
+    data = ["glibc.BUILD.bazel"],
 )

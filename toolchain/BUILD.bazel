@@ -205,7 +205,7 @@ cc_args_list(
             "//toolchain/args:libunwind_library_search_paths",
         ],
         "@platforms//os:linux": [
-            "//toolchain/args:libunwind_library_search_paths",
+            "//toolchain/args/linux:libunwind_library_search_paths",
         ],
         "@platforms//os:windows": [
             "//toolchain/args:libunwind_library_search_paths",
@@ -299,6 +299,11 @@ cc_args_list(
         "//platforms/config:musl": [
             #TODO: Handle musl dynamic linking
             # musl implies static linking for now
+            "//toolchain/args:static_link_executable",
+        ],
+        "//conditions:default": [],
+    }) + select({
+        "//runtimes:linkmode_static": [
             "//toolchain/args:static_link_executable",
         ],
         "//conditions:default": [],

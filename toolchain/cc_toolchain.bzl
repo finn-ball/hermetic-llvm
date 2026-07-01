@@ -67,6 +67,7 @@ def cc_toolchain(name, tool_map, module_map = None, extra_args = []):
     cc_feature_set(
         name = name + "_runtimes_only_enabled_features",
         all_of = [
+            "@llvm//toolchain/features:static_link_cpp_runtimes",
             "@llvm//toolchain/features:prefer_pic_for_opt_binaries",
             "@rules_cc//cc/toolchains/args/layering_check:module_maps",
             "@llvm//toolchain/features:module_map_home_cwd",
@@ -115,7 +116,7 @@ def cc_toolchain(name, tool_map, module_map = None, extra_args = []):
         static_runtime_lib = select({
             "@llvm//toolchain:runtimes_none": "@llvm//runtimes:none",
             "@llvm//toolchain:runtimes_stage1": "@llvm//runtimes:none",
-            "@llvm//toolchain:runtimes_stage1_hosted": "@llvm//runtimes:none",
+            "@llvm//toolchain:runtimes_stage1_hosted": "@llvm//runtimes:static_unwind_runtime_lib",
             "//conditions:default": "@llvm//runtimes:static_runtime_lib",
         }),
         dynamic_runtime_lib = select({

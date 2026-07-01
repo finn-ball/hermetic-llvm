@@ -1,0 +1,40 @@
+load("@bazel_lib//lib:transitions.bzl", "platform_transition_binary")
+load("//toolchain/runtimes:cc_runtime_binary.bzl", "cc_runtime_stage1_hosted_binary")
+
+cc_runtime_stage1_hosted_binary(
+    name = "static_validation_binary",
+    srcs = ["static_validation.c"],
+    features = ["fully_static_link"],
+    linkstatic = True,
+    tags = ["manual"],
+    target_compatible_with = [
+        "@platforms//cpu:x86_64",
+        "//constraints/libc:gnu.2.36",
+    ],
+)
+
+platform_transition_binary(
+    name = "static_validation",
+    binary = ":static_validation_binary",
+    tags = ["manual"],
+    target_platform = "//platforms:linux_x86_64_gnu.2.36",
+)
+
+cc_runtime_stage1_hosted_binary(
+    name = "static_unwind_order_validation_binary",
+    srcs = ["static_unwind_order_validation.c"],
+    features = ["fully_static_link"],
+    linkstatic = True,
+    tags = ["manual"],
+    target_compatible_with = [
+        "@platforms//cpu:x86_64",
+        "//constraints/libc:gnu.2.36",
+    ],
+)
+
+platform_transition_binary(
+    name = "static_unwind_order_validation",
+    binary = ":static_unwind_order_validation_binary",
+    tags = ["manual"],
+    target_platform = "//platforms:linux_x86_64_gnu.2.36_pie_off",
+)

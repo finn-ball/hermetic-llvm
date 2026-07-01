@@ -1,9 +1,10 @@
 load("@bazel_lib//:bzl_library.bzl", "bzl_library")
 load("@bazel_lib//lib:copy_file.bzl", "copy_file")
 load("@bazel_lib//lib:copy_to_directory.bzl", "copy_to_directory")
+load("//runtimes:defs.bzl", "stub_library")
 load("//toolchain:selects.bzl", "platform_extra_binary")
 load(":glibc_dynamic_linker.bzl", "glibc_dynamic_linker", "glibc_dynamic_linker_as_needed", "glibc_dynamic_linker_soname_flags")
-load(":glibc_linker_script.bzl", "make_glibc_linker_script")
+load(":glibc_linker_script.bzl", "make_glibc_linker_script", "make_glibc_static_libm_linker_script")
 load(":glibc_shared_library.bzl", "make_glibc_shared_library")
 load(":glibc_stubs_assembly_files.bzl", "glibc_stubs_assembly_files")
 load(":libc_aware_target_triple.bzl", "libc_aware_target_triple")
@@ -23,6 +24,11 @@ LIBC_SO_VERSIONS = {
     "rt": "1",
     "util": "1",
 }
+
+STATIC_GLIBC_X86_64_2_36_COMPATIBLE_WITH = [
+    "@platforms//cpu:x86_64",
+    "//constraints/libc:gnu.2.36",
+]
 
 alias(
     name = "glibc-stubs-generator",
@@ -106,6 +112,54 @@ copy_file(
     allow_symlink = True,
 )
 
+copy_file(
+    name = "glibc_libc.static",
+    src = "@glibc//:glibc_c.static",
+    out = "libc.a",
+    allow_symlink = True,
+    target_compatible_with = STATIC_GLIBC_X86_64_2_36_COMPATIBLE_WITH,
+)
+
+copy_file(
+    name = "glibc_libresolv.static",
+    src = "@glibc//:glibc_resolv.static",
+    out = "libresolv.a",
+    allow_symlink = True,
+    target_compatible_with = STATIC_GLIBC_X86_64_2_36_COMPATIBLE_WITH,
+)
+
+copy_file(
+    name = "glibc_libm_2_36.static",
+    src = "@glibc//:glibc_m.static",
+    out = "libm-2.36.a",
+    allow_symlink = True,
+    target_compatible_with = STATIC_GLIBC_X86_64_2_36_COMPATIBLE_WITH,
+)
+
+make_glibc_static_libm_linker_script(
+    name = "glibc_libm_static_linker_script_2_36",
+    lib_version = "2.36",
+    target_compatible_with = STATIC_GLIBC_X86_64_2_36_COMPATIBLE_WITH,
+)
+
+stub_library(
+    name = "glibc_libdl.static",
+    out = "libdl.a",
+    target_compatible_with = STATIC_GLIBC_X86_64_2_36_COMPATIBLE_WITH,
+)
+
+stub_library(
+    name = "glibc_libpthread.static",
+    out = "libpthread.a",
+    target_compatible_with = STATIC_GLIBC_X86_64_2_36_COMPATIBLE_WITH,
+)
+
+stub_library(
+    name = "glibc_libmvec.static",
+    out = "libmvec.a",
+    target_compatible_with = STATIC_GLIBC_X86_64_2_36_COMPATIBLE_WITH,
+)
+
 # In newer versions of glibc various libs such as libm, librt are
 # normally included in libc and not available as separate libraries.
 #
@@ -117,6 +171,53 @@ copy_to_directory(
     srcs = LIBS + LINKER_SCRIPTS + [
         "libc_nonshared.a",
     ],
+    visibility = ["//visibility:public"],
+)
+
+copy_to_directory(
+    name = "glibc_resolv_static_library_search_directory",
+    srcs = [
+        "libresolv.a",
+    ],
+    target_compatible_with = STATIC_GLIBC_X86_64_2_36_COMPATIBLE_WITH,
+    visibility = ["//visibility:public"],
+)
+
+copy_to_directory(
+    name = "glibc_partial_static_library_search_directory",
+    srcs = [
+        "libdl.a",
+        "libpthread.a",
+        "libresolv.a",
+    ],
+    target_compatible_with = STATIC_GLIBC_X86_64_2_36_COMPATIBLE_WITH,
+    visibility = ["//visibility:public"],
+)
+
+copy_to_directory(
+    name = "glibc_libm_static_library_search_directory_2_36",
+    srcs = [
+        "libm.a",
+        "libm-2.36.a",
+        "libmvec.a",
+    ],
+    target_compatible_with = STATIC_GLIBC_X86_64_2_36_COMPATIBLE_WITH,
+    visibility = ["//visibility:public"],
+)
+
+copy_to_directory(
+    name = "glibc_static_library_search_directory_2_36",
+    srcs = [
+        "libc.a",
+        "libc_nonshared.a",
+        "libdl.a",
+        "libm.a",
+        "libm-2.36.a",
+        "libmvec.a",
+        "libpthread.a",
+        "libresolv.a",
+    ],
+    target_compatible_with = STATIC_GLIBC_X86_64_2_36_COMPATIBLE_WITH,
     visibility = ["//visibility:public"],
 )
 
@@ -135,6 +236,24 @@ alias(
 alias(
     name = "glibc_crt1.object",
     actual = "@glibc//:glibc_crt1.object",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "glibc_rcrt1.object",
+    actual = "@glibc//:glibc_rcrt1.object",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "glibc_crti.object",
+    actual = "@glibc//:glibc_crti.object",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "glibc_crtn.object",
+    actual = "@glibc//:glibc_crtn.object",
     visibility = ["//visibility:public"],
 )
 
